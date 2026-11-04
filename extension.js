@@ -1,0 +1,70 @@
+const vscode = require('vscode');
+const { spawn } = require('child_process');
+const net = require('net');
+
+function activate(context) {
+    context.subscriptions.push(
+        vscode.debug.registerDebugAdapterDescriptorFactory('vcc', {
+            createDebugAdapterDescriptor(session) {
+                const config = session.configuration;
+
+                if (config.request === 'attach') {
+                    return new vscode.DebugAdapterServer(config.port || 6666);
+                }
+
+                // Launch: spawn the VM, wait for port, then connect
+                const exe = vscode.workspace.getConfiguration('vcc').get('path');
+                const port = config.port || 6666;
+                const args = ['-z'];
+
+                if (config.program) args.push(config.program);
+                if (config.args) args.push(...config.args);
+
+                const child = spawn(exe, args, {
+                    cwd: vscode.workspace.workspaceFolder,
+                    stdio: 'ignore'
+                });
+
+                // Kill the child when THIS session terminates:
+                const sub = vscode.debug.onDidTerminateDebugSession((terminated) => {
+                    if (terminated === session) {
+                        child.kill();
+                        sub.dispose();
+                    }
+                });
+
+                // Poll until the port is accepting connections
+                return waitForPort(port, 10, 300).then(() => {
+                    return new vscode.DebugAdapterServer(port);
+                });
+            }
+        })
+    );
+}
+
+function waitForPort(port, retries, delayMs) {
+    return new Promise((resolve, reject) => {
+        let attempts = 0;
+        function tryConnect() {
+            const sock = net.connect(port, '127.0.0.1');
+            sock.on('connect', () => {
+                sock.destroy();
+                resolve();
+            });
+            sock.on('error', () => {
+                sock.destroy();
+                attempts++;
+                if (attempts >= retries) {
+                    reject(new Error(`Could not connect to port ${port} after ${retries} attempts`));
+                } else {
+                    setTimeout(tryConnect, delayMs);
+                }
+            });
+        }
+        tryConnect();
+    });
+}
+
+function deactivate() {}
+
+module.exports = { activate, deactivate };   

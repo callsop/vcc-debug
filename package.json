@@ -1,0 +1,88 @@
+{
+  "name": "vcc-debug",
+  "displayName": "VCC Debug",
+  "description": "Debug Adapter for VCC",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "license": "MIT",
+  "repository": {
+	"type": "git",
+	"url": "https://github.com/callsop/vcc-debug.git"
+	},
+	"activationEvents": [
+    "onDebug"
+  ],
+  "contributes": {
+    "debuggers": [
+      {
+        "type": "vcc",
+        "label": "VCC",
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Path to the script to run"
+              },
+              "args": {
+                "type": "array",
+                "description": "Additional arguments for the script"
+              },
+              "port": {
+                "type": "number",
+                "default": 6666,
+                "description": "DAP port"
+              }
+            }
+          },
+          "attach": {
+            "required": ["port"],
+            "properties": {
+              "port": {
+                "type": "number",
+                "default": 6666,
+                "description": "Port to connect to"
+              },
+              "program": {
+                "type": "string",
+                "description": "Script to load (sent via DAP attach command)"
+              },
+              "listings": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Paths to listing files"
+              }			  
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "vcc",
+            "request": "launch",
+            "name": "Launch VCC",
+            "program": "${workspaceFolder}/main.bin"
+          },
+          {
+            "type": "vcc",
+            "request": "attach",
+            "name": "Attach to VCC",
+            "port": 6666,
+            "program": "main.bin"
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "VCC",
+      "properties": {
+        "vcc.path": {
+          "type": "string",
+          "default": "vcc.exe",
+          "description": "Path to the vcc executable (or on PATH)"
+        }
+      }
+    }
+  }
+}   
