@@ -2,74 +2,102 @@
   "name": "vcc-debug",
   "displayName": "VCC Debug",
   "description": "Debug Adapter for VCC",
-  "version": "0.0.1",
-  "engines": { "vscode": "^1.80.0" },
+  "keywords": [
+    "debuggers",
+    "vcc"
+  ],
+  "publisher": "CraigAllsop",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
   "main": "./extension.js",
   "license": "MIT",
   "repository": {
-	"type": "git",
-	"url": "https://github.com/callsop/vcc-debug.git"
-	},
-	"activationEvents": [
+    "type": "git",
+    "url": "https://github.com/callsop/vcc-debug.git"
+  },
+  "activationEvents": [
     "onDebug"
   ],
   "contributes": {
+      "taskDefinitions": [
+      {
+        "type": "VccShellTask",
+        "required": ["command"],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The command to run"
+          },
+          "args": {
+            "type": "array",
+            "description": "Arguments"
+          }
+        }
+      }
+    ],	
     "debuggers": [
       {
         "type": "vcc",
         "label": "VCC",
         "configurationAttributes": {
-          "launch": {
-            "required": ["program"],
-            "properties": {
-              "program": {
-                "type": "string",
-                "description": "Path to the script to run"
-              },
-              "args": {
-                "type": "array",
-                "description": "Additional arguments for the script"
-              },
-              "port": {
-                "type": "number",
-                "default": 6666,
-                "description": "DAP port"
-              }
-            }
-          },
           "attach": {
-            "required": ["port"],
+            "required": [
+              "port"
+            ],
             "properties": {
               "port": {
                 "type": "number",
                 "default": 6666,
                 "description": "Port to connect to"
               },
+              "paste": {
+                "type": "string",
+                "default": "",
+                "description": "Optional string to paste on launch"
+              },
+              "entryPoint": {
+                "type": "string",
+                "default": "",
+                "description": "Optional entry address of where to stop on launch (in paste mode)"
+              },
+              "reset": {
+                "type": "boolean",
+                "default": true,
+                "description": "Optional reset on attach"
+              },
               "program": {
                 "type": "string",
+                "default": "${workspaceFolder}/${workspaceFolderBasename}.bin",
                 "description": "Script to load (sent via DAP attach command)"
               },
               "listings": {
                 "type": "array",
-                "items": { "type": "string" },
+                "items": {
+                  "type": "string"
+                },
+                "default": [
+                  "${workspaceFolder}/${workspaceFolderBasename}.lst"
+                ],
                 "description": "Paths to listing files"
-              }			  
+              }
             }
           }
         },
         "initialConfigurations": [
           {
             "type": "vcc",
-            "request": "launch",
-            "name": "Launch VCC",
-            "program": "${workspaceFolder}/main.bin"
-          },
-          {
-            "type": "vcc",
             "request": "attach",
             "name": "Attach to VCC",
             "port": 6666,
-            "program": "main.bin"
+            "paste": "<string to paste on launch, e.g. run\"loader\">",
+            "entryPoint": "<address to stop on launch, in paste mode, e.g. $3000>",
+            "reset": true,
+            "program": "${workspaceFolder}/${workspaceFolderBasename}.bin",
+            "listings": [
+              "${workspaceFolder}/${workspaceFolderBasename}.lst"
+            ]
           }
         ]
       }
@@ -85,4 +113,4 @@
       }
     }
   }
-}   
+}

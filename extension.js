@@ -3,6 +3,27 @@ const { spawn } = require('child_process');
 const net = require('net');
 
 function activate(context) {
+	context.subscriptions.push(
+		vscode.tasks.registerTaskProvider('VccShellTask', {
+		provideTasks() {
+			return [];
+		},
+		resolveTask(task) {
+			const definition = task.definition;
+			const execution = new vscode.ShellExecution(definition.command, definition.args);
+			const resolved = new vscode.Task(
+				task.definition,
+				vscode.TaskScope.Workspace,
+				task.name,
+				'vcc',
+				execution
+			);
+			resolved.group = vscode.TaskGroup.Build;
+			return resolved;
+		}
+		})
+	);
+
     context.subscriptions.push(
         vscode.debug.registerDebugAdapterDescriptorFactory('vcc', {
             createDebugAdapterDescriptor(session) {
@@ -40,6 +61,19 @@ function activate(context) {
             }
         })
     );
+/*
+    vscode.debug.registerDebugAdapterTrackerFactory('vcc', {
+        createDebugAdapterTracker(session) {
+            return {
+                onWillStartSession: () => console.log(`[DAP] session started`),
+                onWillReceiveMessage: (msg) => console.log(`[DAP] <<< ${JSON.stringify(msg)}`),
+                onDidSendMessage: (msg) => console.log(`[DAP] >>> ${JSON.stringify(msg)}`),
+                onWillStopSession: () => console.log(`[DAP] session stopped`),
+                onError: (err) => console.log(`[DAP] error: ${err}`)
+            };
+        }
+    });	
+*/	
 }
 
 function waitForPort(port, retries, delayMs) {
