@@ -7,7 +7,7 @@
     "vcc"
   ],
   "publisher": "CraigAllsop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -21,10 +21,12 @@
     "onDebug"
   ],
   "contributes": {
-      "taskDefinitions": [
+    "taskDefinitions": [
       {
         "type": "VccShellTask",
-        "required": ["command"],
+        "required": [
+          "command"
+        ],
         "properties": {
           "command": {
             "type": "string",
@@ -36,11 +38,22 @@
           }
         }
       }
+    ],
+    "languages": [{
+      "id": "asm6x09",
+      "aliases": [ "6x09 Assembly" ],
+      "extensions": [ ".asm" ]
+    }],
+    "breakpoints": [
+      {
+        "language": "asm6x09"
+      }
     ],	
     "debuggers": [
       {
         "type": "vcc",
         "label": "VCC",
+        "languages": ["asm6x09"],
         "configurationAttributes": {
           "attach": {
             "required": [
@@ -52,6 +65,11 @@
                 "default": 6666,
                 "description": "Port to connect to"
               },
+              "host": {
+                "type": "string",
+                "default": "127.0.0.1",
+                "description": "Optional host to connect to"
+              },			  
               "paste": {
                 "type": "string",
                 "default": "",
@@ -76,7 +94,7 @@
                 "type": "string",
                 "default": "${workspaceFolder}/",
                 "description": "Use alternative source path instead of .lst path to locate source files."
-              },			  
+              },
               "listings": {
                 "type": "array",
                 "items": {
