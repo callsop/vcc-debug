@@ -3,26 +3,26 @@ const { spawn } = require('child_process');
 const net = require('net');
 
 function activate(context) {
-	context.subscriptions.push(
-		vscode.tasks.registerTaskProvider('VccShellTask', {
-		provideTasks() {
-			return [];
-		},
-		resolveTask(task) {
-			const definition = task.definition;
-			const execution = new vscode.ShellExecution(definition.command, definition.args);
-			const resolved = new vscode.Task(
-				task.definition,
-				vscode.TaskScope.Workspace,
-				task.name,
-				'vcc',
-				execution
-			);
-			resolved.group = vscode.TaskGroup.Build;
-			return resolved;
-		}
-		})
-	);
+    context.subscriptions.push(
+        vscode.tasks.registerTaskProvider('VccShellTask', {
+        provideTasks() {
+            return [];
+        },
+        resolveTask(task) {
+            const definition = task.definition;
+            const execution = new vscode.ShellExecution(definition.command, definition.args);
+            const resolved = new vscode.Task(
+                task.definition,
+                vscode.TaskScope.Workspace,
+                task.name,
+                'vcc',
+                execution
+            );
+            resolved.group = vscode.TaskGroup.Build;
+            return resolved;
+        }
+        })
+    );
 
     context.subscriptions.push(
         vscode.debug.registerDebugAdapterDescriptorFactory('vcc', {
@@ -30,12 +30,16 @@ function activate(context) {
                 const config = session.configuration;
 
                 if (config.request === 'attach') {
-                    return new vscode.DebugAdapterServer(config.port || 6666);
+                    return new vscode.DebugAdapterServer(
+                        config.port || 6666,
+                        config.host || '127.0.0.1'
+                    );
                 }
 
                 // Launch: spawn the VM, wait for port, then connect
                 const exe = vscode.workspace.getConfiguration('vcc').get('path');
                 const port = config.port || 6666;
+                const host = config.host || '127.0.0.1';
                 const args = ['-z'];
 
                 if (config.program) args.push(config.program);
@@ -55,7 +59,7 @@ function activate(context) {
                 });
 
                 // Poll until the port is accepting connections
-                return waitForPort(port, 10, 300).then(() => {
+                return waitForPort(host, port, 10, 300).then(() => {
                     return new vscode.DebugAdapterServer(port);
                 });
             }
@@ -76,11 +80,11 @@ function activate(context) {
 */	
 }
 
-function waitForPort(port, retries, delayMs) {
+function waitForPort(host, port, retries, delayMs) {
     return new Promise((resolve, reject) => {
         let attempts = 0;
         function tryConnect() {
-            const sock = net.connect(port, '127.0.0.1');
+            const sock = net.connect(port, host);
             sock.on('connect', () => {
                 sock.destroy();
                 resolve();
@@ -89,7 +93,7 @@ function waitForPort(port, retries, delayMs) {
                 sock.destroy();
                 attempts++;
                 if (attempts >= retries) {
-                    reject(new Error(`Could not connect to port ${port} after ${retries} attempts`));
+                    reject(new Error(`Could not connect to ${host} port ${port} after ${retries} attempts`));
                 } else {
                     setTimeout(tryConnect, delayMs);
                 }

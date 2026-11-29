@@ -72,6 +72,11 @@
                 "default": "${workspaceFolder}/${workspaceFolderBasename}.bin",
                 "description": "Script to load (sent via DAP attach command)"
               },
+              "source": {
+                "type": "string",
+                "default": "${workspaceFolder}/",
+                "description": "Use alternative source path instead of .lst path to locate source files."
+              },			  
               "listings": {
                 "type": "array",
                 "items": {
